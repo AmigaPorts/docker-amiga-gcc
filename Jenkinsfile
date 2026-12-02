@@ -221,16 +221,17 @@ def buildManifest(DOCKER_ROOT, DOCKERIMAGE, DOCKERTAG, DOCKERFILE, PLATFORMS, BU
 				);
 
 				sh(
-					"docker manifest push ${DOCKER_ROOT}/${DOCKERIMAGE}:${tag}"
+					"docker manifest push --purge ${DOCKER_ROOT}/${DOCKERIMAGE}:${tag}"
 				);
 
-				if (isMainImage) {
+				// Without a BUILD_VERSION, the manifest above already has this tag.
+				if (isMainImage && !buildVersion.equals('')) {
 					sh(
 						"docker manifest create ${DOCKER_ROOT}/${DOCKERIMAGE}:${tagWithoutBuildVersion} ${platformsString}"
 					);
 
 					sh(
-						"docker manifest push ${DOCKER_ROOT}/${DOCKERIMAGE}:${tagWithoutBuildVersion}"
+						"docker manifest push --purge ${DOCKER_ROOT}/${DOCKERIMAGE}:${tagWithoutBuildVersion}"
 					);
 				}
 			}
