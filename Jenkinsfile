@@ -328,8 +328,13 @@ properties([
 ]);
 
 node('master') {
+	// From params, with the defaults: a new branch or pull request job runs its first
+	// build before properties() has defined the parameters.
+	def buildImage = params.BUILD_IMAGE ?: 'all';
+	def buildVersion = params.BUILD_VERSION ?: '';
+	def isMainImage = params.IS_MAIN_IMAGE ?: false;
 
-	if (BUILD_IMAGE.equals('all')) {
+	if (buildImage.equals('all')) {
 		killall_jobs();
 	}
 
@@ -340,19 +345,28 @@ node('master') {
 	def branches = [:];
 	def project = readJSON file: "JenkinsEnv.json";
 
-	if (BUILD_IMAGE.equals('all')) {
+	// Only master and dev publish images: other branches and pull requests only
+	// check that JenkinsEnv.json reads, and list what master would build from it.
+	if (!env.BRANCH_NAME.equals('master') && !env.BRANCH_NAME.equals('dev')) {
+		project.builds.each { v ->
+			echo("${v.DockerRoot}/${v.DockerImage}:${v.DockerTag}");
+		}
+		return;
+	}
+
+	if (buildImage.equals('all')) {
 		project.builds.each { v ->
 			branches["Build ${v.DockerRoot}/${v.DockerImage}:${v.DockerTag}"] = {
-				steps(v, BUILD_VERSION, IS_MAIN_IMAGE);
+				steps(v, buildVersion, isMainImage);
 			}
 		}
 	} else {
-		echo("Building: ${BUILD_IMAGE}");
+		echo("Building: ${buildImage}");
 
 		project.builds.each { v ->
-			if ("${v.DockerTag}".equals("${BUILD_IMAGE}")) {
+			if ("${v.DockerTag}".equals("${buildImage}")) {
 				branches["Build ${v.DockerRoot}/${v.DockerImage}:${v.DockerTag}"] = {
-					steps(v, BUILD_VERSION, IS_MAIN_IMAGE);
+					steps(v, buildVersion, isMainImage);
 				}
 			}
 		}
