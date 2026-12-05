@@ -22,11 +22,11 @@ cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=${SYSROOT} -DZLIB_BUI
 cmake --build . --config Release --target install -- -j$(getconf _NPROCESSORS_ONLN)
 cd "${SUBMODULES}"
 
-# AmiSSL SDK 5.27
+# AmiSSL SDK 6.2
 mkdir -p "${SUBMODULES}"/amissl
 cd "${SUBMODULES}"/amissl
-wget https://github.com/jens-maus/amissl/releases/download/5.27/AmiSSL-5.27-SDK.lha -O amissl.lha
-echo "5003bef8c5930354d16b0ce7196d71b2811891c42fad38a9238c5ce4098ad42a  amissl.lha" | sha256sum -c -
+wget https://github.com/jens-maus/amissl/releases/download/6.2/AmiSSL-6.2-SDK.lha -O amissl.lha
+echo "7aad7bebb642d3b3e7ac3efc845955a7ed4cdce9320429d7620628d56c8ba4cc  amissl.lha" | sha256sum -c -
 lha -x amissl.lha
 # Use the SDK search paths so -mcrt selects the matching auto-init library.
 SDKROOT=/opt/${TARGET}/${TARGET}/SDK/local
