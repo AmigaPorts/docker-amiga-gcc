@@ -55,4 +55,20 @@ cd "${SUBMODULES}"
 #make install
 #cd ${SUBMODULES}
 
+# volamos: runs AmigaOS command line programs on the host, so that a project can run its
+# tests where it is built.
+VOLAMOS_VERSION=0.28.0
+case "$(uname -m)" in
+	x86_64) VOLAMOS_SHA256=4206016ae916fdf1934e4fb2df3f4b1ec1e386c5381bf2984e18a7e9440899e5 ;;
+	aarch64) VOLAMOS_SHA256=fbea3fadae66263b8950ed0fe626b1d8d53915e73b171a7a89ff0774f38d943a ;;
+	*) echo "There is no volamos for $(uname -m)"; exit 1 ;;
+esac
+VOLAMOS="volamos-v${VOLAMOS_VERSION}-$(uname -m)-unknown-linux-musl"
+curl -fsSL --retry 3 -o /tmp/volamos.tar.gz "https://github.com/sidick/volamos/releases/download/v${VOLAMOS_VERSION}/${VOLAMOS}.tar.gz"
+echo "${VOLAMOS_SHA256}  /tmp/volamos.tar.gz" | sha256sum -c
+tar xzf /tmp/volamos.tar.gz -C /tmp
+install -m 755 "/tmp/${VOLAMOS}/volamos" /usr/local/bin/volamos
+rm -rf /tmp/volamos.tar.gz "/tmp/${VOLAMOS}"
+volamos --version
+
 cd "${CURPATH}"

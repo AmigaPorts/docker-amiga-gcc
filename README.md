@@ -66,6 +66,13 @@ docker run --rm \
     -it amigadev/crosstools:m68k-amigaos bash
 ```
 
+The image also has [volamos](https://github.com/sidick/volamos), which runs AmigaOS command
+line programs without a full emulator, so a project can test what it has just built:
+```bash
+m68k-amigaos-gcc -mcrt=nix20 -o hello hello.c
+volamos hello
+```
+
 ### MorphOS example
 ```bashS
 docker run --rm \
